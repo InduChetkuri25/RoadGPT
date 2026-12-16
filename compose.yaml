@@ -1,0 +1,40 @@
+services:
+  roadgpt:
+    build: .
+    ports:
+      - "${ROADGPT_BIND:-127.0.0.1}:${ROADGPT_PORT:-3000}:3000"
+    environment:
+      SQLITE_PATH: /app/data/roadgpt.sqlite
+      DATABASE_URL: ${DATABASE_URL:-}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      OSRM_URL: ${OSRM_URL:-}
+      VALHALLA_URL: ${VALHALLA_URL:-}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      ROAD_ADVISORIES_FILE: ${ROAD_ADVISORIES_FILE:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+    volumes:
+      - roadgpt_data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 4s
+      retries: 4
+  postgis:
+    profiles: [postgres]
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: roadgpt
+      POSTGRES_USER: roadgpt
+      POSTGRES_PASSWORD: ${ROADGPT_DB_PASSWORD:-}
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "roadgpt", "-d", "roadgpt"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+volumes:
+  roadgpt_data:
+  postgis_data:

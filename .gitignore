@@ -1,0 +1,10 @@
+node_modules/
+.npm/
+.venv/
+dist/
+dist-pages/
+data/
+.env
+.natural-*.geojson
+.roadgpt-*.log
+test-results/

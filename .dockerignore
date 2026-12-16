@@ -1,0 +1,12 @@
+.git
+.env
+node_modules
+data
+dist
+dist-pages
+.npm
+.venv
+.natural-*.geojson
+test-results
+test-results-db-*
+.roadgpt-*.log
